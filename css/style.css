@@ -880,7 +880,7 @@ footer {
 }
 
 .roster {
-  width: min(420px, calc(100vw - 32px));
+  width: min(600px, calc(100vw - 32px));
   padding: 20px 24px;
   border: 1px solid var(--gold);
   border-radius: var(--radius);
@@ -916,4 +916,60 @@ footer {
   color: var(--muted);
   font-size: 18px;
   cursor: pointer;
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.role {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.role h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.player img,
+.player .nophoto {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  background: var(--line);
+}
+
+.player .nophoto {
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  .roles {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

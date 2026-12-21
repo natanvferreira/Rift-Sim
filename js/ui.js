@@ -515,10 +515,10 @@ async function showRoster(id) {
   try {
     const players = await loadRoster(tour, team);
     if (state.tour !== tour || !box.open) return;
+    const player = (p) => `<div class="player">${p.image ? `<img src="${img(p)}" alt="" loading="lazy">` : `<span class="nophoto"><i class="fa-solid fa-user" aria-hidden="true"></i></span>`}
+      <strong>${esc(p.name)}</strong><span class="muted">${tr(p.games === 1 ? "{0} jogo" : "{0} jogos", p.games)}</span></div>`;
     body.innerHTML = players.length
-      ? `<table class="standings"><thead><tr><th>${tr("Função")}</th><th>${tr("Jogador")}</th><th>${tr("Jogos")}</th></tr></thead><tbody>${players
-          .map((p) => `<tr><td class="muted">${tr(ROLE_NAMES[p.role] || p.role)}</td><td>${esc(p.name)}</td><td>${p.games}</td></tr>`)
-          .join("")}</tbody></table>`
+      ? `<div class="roles">${ROLES.map((r) => `<section class="role"><h3>${tr(ROLE_NAMES[r])}</h3>${players.filter((p) => p.role === r).map(player).join("") || `<span class="muted">—</span>`}</section>`).join("")}</div>`
       : `<p class="muted">${tr("Nenhum jogo deste time com estatísticas neste torneio ainda.")}</p>`;
   } catch (e) {
     body.innerHTML = `<p class="err">${esc(e.message)}</p>`;

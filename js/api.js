@@ -86,6 +86,12 @@ function annotateEvents(sections, events) {
 // jogo já disputado vem do feed de estatísticas (1 chamada por jogo; o resultado fica guardado)
 const FEED_URL = "https://feed.lolesports.com/livestats/v1/window/";
 const rosters = new Map();
+// fotos por id do jogador: só a lista completa do getTeams (~1,5 MB, uma vez por visita) tem quem já saiu do time
+let photos;
+const loadPhotos = () =>
+  (photos ??= api("getTeams")
+    .then((d) => new Map(d.teams.flatMap((t) => t.players).filter((p) => p.image).map((p) => [p.id, p.image])))
+    .catch(() => ((photos = null), new Map()))); // sem fotos não impede o elenco; tenta de novo no próximo clique
 function loadRoster(tour, team) {
   const key = `${tour.id}:${team.id}`;
   if (!rosters.has(key)) {
@@ -94,8 +100,9 @@ function loadRoster(tour, team) {
       const games = data.schedule.events
         .filter((e) => e.match?.teams.some((t) => t.code === team.code))
         .flatMap((e) => e.games || []);
-      const sides = await Promise.all(
-        games.map(async (g) => {
+      const [pics, ...sides] = await Promise.all([
+        loadPhotos(),
+        ...games.map(async (g) => {
           try {
             const m = (await (await fetch(FEED_URL + g.id)).json()).gameMetadata;
             return [m.blueTeamMetadata, m.redTeamMetadata].find((s) => s.esportsTeamId === team.id)?.participantMetadata || [];
@@ -103,8 +110,8 @@ function loadRoster(tour, team) {
             return []; // jogo que não aconteceu (md5 fechada em 3-0) ou sem estatísticas
           }
         }),
-      );
-      return tallyRoster(sides, team.code);
+      ]);
+      return tallyRoster(sides, team.code).map((p) => ({ ...p, image: pics.get(p.id) }));
     })();
     p.catch(() => rosters.delete(key)); // falhou: deixa tentar de novo no próximo clique
     rosters.set(key, p);
