@@ -13,7 +13,7 @@ um select comum, o [html2canvas](https://html2canvas.hertzen.com) da imagem de c
 
 ## Como usar
 
-- **Abas:** escolha a competição; no menu ao lado, o split ou a edição (o torneio em andamento abre por padrão).
+- **Abas:** escolha a competição; no menu ao lado, o split ou a edição (abre o torneio em andamento; entre um e outro, o próximo).
   A aba CBLOL inclui a LTA Sul (o CBLOL de 2025) e a LCS inclui a LTA Norte. Dá para digitar no menu para buscar
   o torneio (ex.: "2021").
 - **Vencedor:** clique no time. Verde = resultado real, dourado = seu palpite. Clicar de novo no mesmo time desfaz.
