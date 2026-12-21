@@ -1,4 +1,5 @@
-# Todo dia gera o elenco dos torneios que acabaram (tools/rosters.py) e publica no main, de onde sai o GitHub Pages
+# Todo dia gera o elenco dos torneios que acabaram e atualiza as fotos dos jogadores (tools/rosters.py), e publica
+# no main, de onde sai o GitHub Pages
 name: Elencos
 
 on:
@@ -14,12 +15,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/rosters.py
+      - uses: actions/setup-python@v5 # o python do sistema no Ubuntu recusa pip install
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python tools/rosters.py
       - name: Commit dos elencos novos
         run: |
-          git add data/rosters
+          git add data img/players
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: elencos dos torneios encerrados"
+          git commit -m "chore: elencos dos torneios encerrados e fotos dos jogadores"
           git push

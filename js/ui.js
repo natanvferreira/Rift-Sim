@@ -516,12 +516,15 @@ async function showRoster(id) {
   box.showModal();
   const tour = state.tour;
   try {
-    const players = await loadRoster(tour, team);
+    const { players, coaches } = await loadRoster(tour, team);
     if (state.tour !== tour || !box.open) return;
-    const player = (p) => `<div class="player">${p.image ? `<img src="${img(p)}" alt="" loading="lazy">` : `<span class="nophoto"><i class="fa-solid fa-user" aria-hidden="true"></i></span>`}
-      <strong>${esc(p.name)}</strong><span class="muted">${tr(p.games === 1 ? "{0} jogo" : "{0} jogos", p.games)}</span></div>`;
+    // ícone embaixo da foto: sem foto (ou se ela não carregar) fica o ícone
+    const person = (p, sub) => `<div class="player"><span class="photo"><i class="fa-solid fa-user" aria-hidden="true"></i>${p.image ? `<img src="${img(p)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>
+      <strong>${esc(p.name)}</strong><span class="muted">${esc(sub)}</span></div>`;
+    const card = (title, html) => `<section class="role"><h3>${esc(title)}</h3>${html || `<span class="muted">—</span>`}</section>`;
+    const credit = `<p class="credit muted">${tr("Fonte")}: <a href="https://lolesports.com" target="_blank" rel="noopener">lolesports.com</a>${coaches.length ? ` · ${tr("coaches")}: <a href="https://lol.fandom.com" target="_blank" rel="noopener">Leaguepedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>)` : ""}</p>`;
     body.innerHTML = players.length
-      ? `<div class="roles">${ROLES.map((r) => `<section class="role"><h3>${tr(ROLE_NAMES[r])}</h3>${players.filter((p) => p.role === r).map(player).join("") || `<span class="muted">—</span>`}</section>`).join("")}</div>`
+      ? `<div class="roles">${ROLES.map((r) => card(tr(ROLE_NAMES[r]), players.filter((p) => p.role === r).map((p) => person(p, tr(p.games === 1 ? "{0} jogo" : "{0} jogos", p.games))).join(""))).join("")}${card("Coach", coaches.map((c) => person(c, c.role === "Coach" ? "" : c.role)).join(""))}</div>${credit}`
       : `<p class="muted">${tr("Nenhum jogo deste time com estatísticas neste torneio ainda.")}</p>`;
   } catch (e) {
     body.innerHTML = `<p class="err">${esc(e.message)}</p>`;

@@ -83,7 +83,8 @@ function annotateEvents(sections, events) {
 }
 
 // quem jogou pelo time no torneio, com quantos jogos: o getTeams só sabe o elenco de hoje, então a lineup de cada
-// jogo já disputado vem do feed de estatísticas (1 chamada por jogo; o resultado fica guardado)
+// jogo já disputado vem do feed de estatísticas (1 chamada por jogo; o resultado fica guardado).
+// Sai { players, coaches }; coaches (do Leaguepedia) só nos torneios encerrados, que vêm prontos de data/rosters
 const FEED_URL = "https://feed.lolesports.com/livestats/v1/window/";
 const rosters = new Map();
 // fotos por id do jogador: só a lista completa do getTeams (~1,5 MB, uma vez por visita) tem quem já saiu do time
@@ -96,10 +97,13 @@ function loadRoster(tour, team) {
   const key = `${tour.id}:${team.id}`;
   if (!rosters.has(key)) {
     const p = (async () => {
-      // torneio encerrado: lineups já prontas em data/rosters (tools/rosters.py, todo dia pelo GitHub Actions)
+      // torneio encerrado: pronto em data/rosters, com as fotos em img/players (tools/rosters.py, todo dia pelo GitHub Actions)
       const finished = tour.endDate < new Date().toISOString().slice(0, 10);
       const saved = finished && (await fetch(`data/rosters/${tour.id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
-      if (saved) return tallyRoster(saved.teams[team.id] || [], team.code).map((p) => ({ ...p, image: saved.photos[p.id] }));
+      if (saved) {
+        const players = tallyRoster(saved.teams[team.id] || [], team.code).map((p) => ({ ...p, image: `img/players/${p.id}.webp` }));
+        return { players, coaches: saved.coaches[team.id] || [] };
+      }
       const data = await api("getCompletedEvents", { tournamentId: tour.id });
       const games = data.schedule.events
         .filter((e) => e.match?.teams.some((t) => t.code === team.code))
@@ -115,7 +119,7 @@ function loadRoster(tour, team) {
           }
         }),
       ]);
-      return tallyRoster(sides, team.code).map((p) => ({ ...p, image: pics.get(p.id) }));
+      return { players: tallyRoster(sides, team.code).map((p) => ({ ...p, image: pics.get(p.id) })), coaches: [] };
     })();
     p.catch(() => rosters.delete(key)); // falhou: deixa tentar de novo no próximo clique
     rosters.set(key, p);

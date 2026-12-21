@@ -6,8 +6,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ### Adicionado
 
-- Elencos dos torneios encerrados já prontos em `data/rosters` (gerados todo dia pelo GitHub Actions com
-  `tools/rosters.py`): o popup abre na hora, sem consultar jogo por jogo.
+- Elencos dos torneios encerrados já prontos em `data/rosters`, com coach (do Leaguepedia) e foto de cada jogador
+  baixada para `img/players`; gerados todo dia pelo GitHub Actions com `tools/rosters.py`, que também baixa de
+  novo as fotos que mudarem. Créditos às fontes no popup, no rodapé e no README.
 - Elenco do time por torneio: clique no nome do time na tabela (ou no logo das faixas de classificados e
   eliminados) para ver quem jogou, com foto, em que função e quantos jogos, a partir das estatísticas de cada jogo.
 - Times eliminados abaixo de cada mata-mata e, na fase suíça, classificados e eliminados, do primeiro ao último.

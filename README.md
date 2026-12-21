@@ -26,9 +26,10 @@ um select comum, o [html2canvas](https://html2canvas.hertzen.com) da imagem de c
 - **Data do jogo:** aparece no topo de cada partida, no fuso do seu navegador.
 - **Ao vivo:** a partida que está acontecendo ganha o selo **AO VIVO** e um link **Assistir** (Twitch/YouTube).
 - **Elenco:** clique no nome de um time na tabela (ou no logo nas faixas de classificados/eliminados) para ver quem
-  jogou por ele naquele torneio, por função e com quantos jogos. Só há dados de 2024 em diante.
-  Os torneios encerrados vêm prontos de `data/rosters`, gerados todo dia às 06:00 (Brasília) pelo GitHub Actions
-  (`.github/workflows/rosters.yml`, que roda `python tools/rosters.py`); os em andamento são buscados ao vivo.
+  jogou por ele naquele torneio, com foto, por função e com quantos jogos, e o coach. Só há dados de 2024 em diante.
+  Os torneios encerrados vêm prontos de `data/rosters` e as fotos de `img/players`, gerados todo dia às 06:00
+  (Brasília) pelo GitHub Actions (`.github/workflows/rosters.yml`, que roda `python tools/rosters.py`); os em
+  andamento são buscados ao vivo, sem coach.
 - **Time favorito:** escolha (ou busque) no menu de favorito, logo acima do torneio; o caminho dele fica sempre marcado. Um por liga, salvo no
   navegador.
 - **Caminho do time:** passe o mouse num time para destacar todas as partidas dele, em todas as fases.
@@ -105,6 +106,12 @@ Vêm ao vivo da API pública do [lolesports.com](https://lolesports.com), a mesm
 (`getTournamentsForLeague`, `getStandings`, `getSchedule`, `getCompletedEvents`, `getLive`). A chave em `js/api.js` é a pública embutida no
 próprio lolesports.com; se a Riot trocá-la, o site para de carregar até ela ser atualizada.
 
+Elencos: quem jogou cada partida vem do feed de estatísticas do lolesports
+(`feed.lolesports.com/livestats`), e as fotos dos jogadores, do `getTeams`. Os coaches vêm do
+[Leaguepedia](https://lol.fandom.com) (conteúdo sob [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)),
+casados pelo período do torneio e pelos nicks dos jogadores. As fotos do Leaguepedia não são usadas: o Fandom
+bloqueia o download delas.
+
 ## Limitações conhecidas
 
 - Só aparecem as edições que a API do lolesports tem (ex.: não há Mundial 2012–2013 nem 2017–2019, nem CBLOL
@@ -115,6 +122,9 @@ próprio lolesports.com; se a Riot trocá-la, o site para de carregar até ela s
 - O time que passa pelo palpite herda a vaga (posição na tabela ou saída da chave) do time real na fase
   seguinte; a fase seguinte não é sorteada de novo (exceto o mata-mata depois da suíça).
 - Palpite só de vencedor, sem placar, não altera o saldo.
+- Elenco: a foto é a atual do jogador no lolesports (pode estar com a camisa de outro time); quem não está em
+  nenhum time hoje e nunca teve foto baixada aparece sem foto. A LPL não tem estatísticas por jogo na API, então
+  vem sem elenco.
 
 ---
 

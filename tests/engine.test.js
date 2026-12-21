@@ -154,7 +154,7 @@ test("elenco soma os jogos de cada jogador, tira a tag do time e ordena por fun√
   const sides = [
     [p("1", "LOUD Robo", "top"), p("2", "LOUD Jool", "mid")],
     [p("1", "LOUD Robo", "top"), p("3", "LOUD Envy", "mid")],
-    [p("3", "LOUD Envy", "mid"), p("4", "Sem Tag", "support")],
+    [p("3", "LOUDEnvy", "mid"), p("4", "Sem Tag", "support")], // tag grudada, como no MSI 2024
     [],
   ];
   assert.deepEqual(

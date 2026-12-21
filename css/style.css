@@ -951,21 +951,36 @@ footer {
   font-size: 13px;
 }
 
-.player img,
-.player .nophoto {
+.player .photo {
+  position: relative;
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  object-fit: cover;
-  object-position: top;
+  overflow: hidden;
   background: var(--line);
-}
-
-.player .nophoto {
   display: grid;
   place-items: center;
   font-size: 28px;
   color: var(--muted);
+}
+
+.player .photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.roster .credit {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.roster .credit a,
+footer a {
+  color: inherit;
 }
 
 @media (max-width: 480px) {

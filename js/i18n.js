@@ -21,6 +21,8 @@ const EN = {
   "Ver elenco": "View roster",
   Fechar: "Close",
   "{0} jogo": "{0} game",
+  Fonte: "Source",
+  "Elencos, coaches e fotos:": "Rosters, coaches and photos:",
   "{0} jogos": "{0} games",
   Suporte: "Support",
   "Nenhum jogo deste time com estatísticas neste torneio ainda.": "No games with stats for this team in this tournament yet.",

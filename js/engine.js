@@ -377,7 +377,8 @@ const ROLES = ["top", "jungle", "mid", "bottom", "support"];
 function tallyRoster(sides, code) {
   const players = new Map();
   for (const p of sides.flat()) {
-    const name = p.summonerName.startsWith(`${code} `) ? p.summonerName.slice(code.length + 1) : p.summonerName; // "LOUD Kaze" -> "Kaze"
+    // "LOUD Kaze" -> "Kaze"; no MSI 2024 a tag vem grudada: "T1Faker" -> "Faker"
+    const name = p.summonerName.startsWith(code) ? p.summonerName.slice(code.length).trimStart() || p.summonerName : p.summonerName;
     const cur = players.get(p.esportsPlayerId) || { id: p.esportsPlayerId, name, role: p.role, games: 0 };
     cur.games++;
     players.set(p.esportsPlayerId, cur);
