@@ -148,3 +148,17 @@ test("tabela mudada por palpite troca quem entra no chaveamento seguinte, por po
   assert.deepEqual(f1({ g1: "t2" }).teams.map((t) => t.id), ["t2", "t3"]);
   assert.equal(f1({ g1: "t2" }).winner, null);
 });
+
+test("elenco soma os jogos de cada jogador, tira a tag do time e ordena por função e por quem jogou mais", () => {
+  const p = (id, name, role) => ({ esportsPlayerId: id, summonerName: name, role });
+  const sides = [
+    [p("1", "LOUD Robo", "top"), p("2", "LOUD Jool", "mid")],
+    [p("1", "LOUD Robo", "top"), p("3", "LOUD Envy", "mid")],
+    [p("3", "LOUD Envy", "mid"), p("4", "Sem Tag", "support")],
+    [],
+  ];
+  assert.deepEqual(
+    E.tallyRoster(sides, "LOUD").map((r) => `${r.role} ${r.name} ${r.games}`),
+    ["top Robo 2", "mid Envy 2", "mid Jool 1", "support Sem Tag 1"],
+  );
+});

@@ -371,8 +371,24 @@ function compute(stages, picks) {
   });
 }
 
+// quem jogou pelo time: sides = os 5 jogadores dele em cada jogo (participantMetadata do feed de estatísticas);
+// sai [{ id, name, role, games }] na ordem top-jg-mid-adc-sup e, na mesma função, quem mais jogou primeiro
+const ROLES = ["top", "jungle", "mid", "bottom", "support"];
+function tallyRoster(sides, code) {
+  const players = new Map();
+  for (const p of sides.flat()) {
+    const name = p.summonerName.startsWith(`${code} `) ? p.summonerName.slice(code.length + 1) : p.summonerName; // "LOUD Kaze" -> "Kaze"
+    const cur = players.get(p.esportsPlayerId) || { id: p.esportsPlayerId, name, role: p.role, games: 0 };
+    cur.games++;
+    players.set(p.esportsPlayerId, cur);
+  }
+  return [...players.values()].sort(
+    (a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role) || b.games - a.games,
+  );
+}
+
 if (typeof module === "object") {
   module.exports = {
-    seededRandom, stageKind, resolve, inferLinks, drawKnockout, compute, pairKey, loserOf, eliminated,
+    seededRandom, stageKind, resolve, inferLinks, drawKnockout, compute, pairKey, loserOf, eliminated, tallyRoster,
   };
 }

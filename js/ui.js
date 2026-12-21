@@ -110,7 +110,7 @@ function tableHTML(rows, key, rowClass = () => "") {
       .map(
         (r, i) => `<tr class="${rowClass(r)}">
       <td class="pos">${i + 1}${arrow(r.team.id, i)}</td>
-      <td><span class="name"><img class="logo" src="${img(r.team)}" alt="" loading="lazy">${esc(r.team.name)}</span></td>
+      <td><button class="name" data-roster="${esc(r.team.id)}" title="${tr("Ver elenco")}"><img class="logo" src="${img(r.team)}" alt="" loading="lazy">${esc(r.team.name)}</button></td>
       <td>${r.w}-${r.l}</td><td>${r.gd > 0 ? "+" : ""}${r.gd}</td></tr>`,
       )
       .join("")}</tbody></table>`;
@@ -120,7 +120,7 @@ function tableHTML(rows, key, rowClass = () => "") {
 const teamsStripHTML = (title, teams, cls) =>
   teams.length
     ? `<div class="strip ${cls}"><span class="strip-title">${esc(title)}</span>${teams
-        .map((t) => `<span class="strip-team" title="${esc(t.name)}"><img class="logo" src="${img(t)}" alt="" loading="lazy">${esc(t.code)}</span>`)
+        .map((t) => `<button class="strip-team" data-roster="${esc(t.id)}" title="${esc(t.name)} · ${tr("Ver elenco")}"><img class="logo" src="${img(t)}" alt="" loading="lazy">${esc(t.code)}</button>`)
         .join("")}</div>`
     : "";
 
@@ -478,6 +478,8 @@ function parseShared(raw) {
 }
 
 $("#view").addEventListener("click", (e) => {
+  const roster = e.target.closest("[data-roster]");
+  if (roster) return showRoster(roster.dataset.roster);
   const draw = e.target.closest("[data-draw]");
   const team = e.target.closest("[data-m]");
   const { picks } = state;
@@ -496,6 +498,32 @@ $("#view").addEventListener("click", (e) => {
   const egg = $("#view .egg");
   if (egg && egg.textContent !== eggBefore) celebrate(egg);
 });
+
+// elenco do time no torneio aberto: quem jogou e quantos jogos, por função
+const ROLE_NAMES = { top: "Top", jungle: "Jungle", mid: "Mid", bottom: "ADC", support: "Suporte" };
+async function showRoster(id) {
+  const team = state.stages
+    .flatMap((st) => st.sections.flatMap((s) => s.matches.flatMap((m) => m.teams)))
+    .find((t) => t.id === id);
+  const box = $("#roster");
+  box.querySelector("img").src = img(team);
+  box.querySelector("h2").textContent = team.name;
+  const body = box.querySelector(".roster-body");
+  body.innerHTML = `<p class="muted">${tr("Carregando…")}</p>`;
+  box.showModal();
+  const tour = state.tour;
+  try {
+    const players = await loadRoster(tour, team);
+    if (state.tour !== tour || !box.open) return;
+    body.innerHTML = players.length
+      ? `<table class="standings"><thead><tr><th>${tr("Função")}</th><th>${tr("Jogador")}</th><th>${tr("Jogos")}</th></tr></thead><tbody>${players
+          .map((p) => `<tr><td class="muted">${tr(ROLE_NAMES[p.role] || p.role)}</td><td>${esc(p.name)}</td><td>${p.games}</td></tr>`)
+          .join("")}</tbody></table>`
+      : `<p class="muted">${tr("Nenhum jogo deste time com estatísticas neste torneio ainda.")}</p>`;
+  } catch (e) {
+    body.innerHTML = `<p class="err">${esc(e.message)}</p>`;
+  }
+}
 
 // popup com fogos quando o palpite faz sair um campeão com easter egg
 function celebrate(egg) {

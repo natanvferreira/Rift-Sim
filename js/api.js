@@ -82,6 +82,36 @@ function annotateEvents(sections, events) {
   }
 }
 
+// quem jogou pelo time no torneio, com quantos jogos: o getTeams só sabe o elenco de hoje, então a lineup de cada
+// jogo já disputado vem do feed de estatísticas (1 chamada por jogo; o resultado fica guardado)
+const FEED_URL = "https://feed.lolesports.com/livestats/v1/window/";
+const rosters = new Map();
+function loadRoster(tour, team) {
+  const key = `${tour.id}:${team.id}`;
+  if (!rosters.has(key)) {
+    const p = (async () => {
+      const data = await api("getCompletedEvents", { tournamentId: tour.id });
+      const games = data.schedule.events
+        .filter((e) => e.match?.teams.some((t) => t.code === team.code))
+        .flatMap((e) => e.games || []);
+      const sides = await Promise.all(
+        games.map(async (g) => {
+          try {
+            const m = (await (await fetch(FEED_URL + g.id)).json()).gameMetadata;
+            return [m.blueTeamMetadata, m.redTeamMetadata].find((s) => s.esportsTeamId === team.id)?.participantMetadata || [];
+          } catch {
+            return []; // jogo que não aconteceu (md5 fechada em 3-0) ou sem estatísticas
+          }
+        }),
+      );
+      return tallyRoster(sides, team.code);
+    })();
+    p.catch(() => rosters.delete(key)); // falhou: deixa tentar de novo no próximo clique
+    rosters.set(key, p);
+  }
+  return rosters.get(key);
+}
+
 // fases do torneio, já classificadas e com a estrutura dos chaveamentos
 async function loadStages(tour, list) {
   const [data, events] = await Promise.all([
