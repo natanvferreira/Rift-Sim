@@ -27,6 +27,8 @@ um select comum, o [html2canvas](https://html2canvas.hertzen.com) da imagem de c
 - **Ao vivo:** a partida que está acontecendo ganha o selo **AO VIVO** e um link **Assistir** (Twitch/YouTube).
 - **Elenco:** clique no nome de um time na tabela (ou no logo nas faixas de classificados/eliminados) para ver quem
   jogou por ele naquele torneio, por função e com quantos jogos. Só há dados de 2024 em diante.
+  Os torneios encerrados vêm prontos de `data/rosters`, gerados todo dia às 06:00 (Brasília) pelo GitHub Actions
+  (`.github/workflows/rosters.yml`, que roda `python tools/rosters.py`); os em andamento são buscados ao vivo.
 - **Time favorito:** escolha (ou busque) no menu de favorito, logo acima do torneio; o caminho dele fica sempre marcado. Um por liga, salvo no
   navegador.
 - **Caminho do time:** passe o mouse num time para destacar todas as partidas dele, em todas as fases.

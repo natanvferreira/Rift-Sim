@@ -96,6 +96,10 @@ function loadRoster(tour, team) {
   const key = `${tour.id}:${team.id}`;
   if (!rosters.has(key)) {
     const p = (async () => {
+      // torneio encerrado: lineups já prontas em data/rosters (tools/rosters.py, todo dia pelo GitHub Actions)
+      const finished = tour.endDate < new Date().toISOString().slice(0, 10);
+      const saved = finished && (await fetch(`data/rosters/${tour.id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+      if (saved) return tallyRoster(saved.teams[team.id] || [], team.code).map((p) => ({ ...p, image: saved.photos[p.id] }));
       const data = await api("getCompletedEvents", { tournamentId: tour.id });
       const games = data.schedule.events
         .filter((e) => e.match?.teams.some((t) => t.code === team.code))
