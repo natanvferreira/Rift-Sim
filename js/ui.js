@@ -329,7 +329,10 @@ async function selectLeague(league) {
   history.replaceState(null, "", `${location.pathname}#${league}`); // link direto para a liga (e tira o ?tour=&picks= de um link compartilhado)
   const today = new Date().toISOString().slice(0, 10);
   const list = state.tours[league];
-  await selectTour(list.find((t) => t.startDate <= today) || list[0]);
+  // em andamento; senão o próximo (entre splits já mostra o calendário do que vem); senão o último
+  const live = list.find((t) => t.startDate <= today && today <= t.endDate);
+  const next = list.filter((t) => t.startDate > today).at(-1); // lista do mais novo ao mais antigo: o último futuro é o mais próximo
+  await selectTour(live || next || list[0]);
 }
 
 async function selectTour(tour, shared) {

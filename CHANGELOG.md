@@ -44,6 +44,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ### Corrigido
 
+- Entre um split e outro, a aba abre o próximo torneio (já com o calendário) em vez do que acabou.
 - Palpite no play-in, em chaveamentos intermediários ou em qualquer fase de pontos corridos (inclusive grupos
   múltiplos da LCK e LPL) agora leva o time escolhido para a fase seguinte, no lugar do time real e sem herdar
   os resultados dele; enquanto a vaga não é decidida, aparece "A definir".
